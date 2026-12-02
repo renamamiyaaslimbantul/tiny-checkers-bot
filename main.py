@@ -11,13 +11,12 @@ for i in range(32):
   r1,f1,r2,f2=r+dr,f+df,r+2*dr,f+2*df
   d.append(((r1<<2)+(f1>>1)if 0<=r1<8 and 0<=f1<8 else -1,(r2<<2)+(f2>>1)if 0<=r2<8 and 0<=f2<8 else -1))
  NB.append(d)
-BD=(0,1);WD=(2,3);KD=(0,1,2,3)
 def pc(x):return x.bit_count()
 def gc(bm,bk,wm,wk,t):
- oc=bm|bk|wm|wk;en=bm|bk if t else wm|wk;my=wm|wk if t else bm|bk;kg=wk if t else bk;out=[]
+ oc=bm|bk|wm|wk;en=bm|bk if t else wm|wk;my=wm|wk if t else bm|bk;kg=wk if t else bk;out=[];ds0=(2,3)if t else(0,1)
  def df(sq,ik,cp,pt,cr):
-  ds=KD if ik else(WD if t else BD);fd=0
-  for d in ds:
+  fd=0
+  for d in((0,1,2,3)if ik else ds0):
    s1,s2=NB[sq][d]
    if s2>=0 and(en>>s1)&1 and not(cp>>s1)&1 and not(oc>>s2)&1:
     fd=1;nc=cp|1<<s1;ncr=cr or(not ik and(s2<4 if t else s2>=28))
@@ -28,25 +27,24 @@ def gc(bm,bk,wm,wk,t):
  while m:b=m&-m;sq=b.bit_length()-1;m^=b;oc^=b;df(sq,(kg>>sq)&1,0,(sq,),0);oc|=b
  return out
 def gs(bm,bk,wm,wk,t):
- oc=bm|bk|wm|wk;my=wm|wk if t else bm|bk;kg=wk if t else bk;out=[];m=my
+ oc=bm|bk|wm|wk;my=wm|wk if t else bm|bk;kg=wk if t else bk;out=[];m=my;ds0=(2,3)if t else(0,1)
  while m:
   b=m&-m;sq=b.bit_length()-1;m^=b;ik=(kg>>sq)&1
-  for d in(KD if ik else(WD if t else BD)):
+  for d in((0,1,2,3)if ik else ds0):
    s1,_=NB[sq][d]
    if s1>=0 and not(oc>>s1)&1:out.append((sq,s1,0,not ik and(s1<4 if t else s1>=28),(sq,s1)))
  return out
 def ev(bm,bk,wm,wk,t):
- n0,n1,n2,n3=pc(bm),pc(bk),pc(wm),pc(wk);tot=n0+n1+n2+n3;kv=145 if tot>10 else 160
- sc=(n0-n2)*100+(n1-n3)*kv+(pc(bm&0x00fff000)-pc(wm&0x000fff00))*6+(pc(bm&0x0ff00000)-pc(wm&0x00000ff0))*6
+ n0,n1,n2,n3=pc(bm),pc(bk),pc(wm),pc(wk);tot=n0+n1+n2+n3;kv=145 if tot>10 else 160;mat=(n0-n2)*100+(n1-n3)*kv
+ sc=mat+(pc(bm&0x00fff000)-pc(wm&0x000fff00))*6+(pc(bm&0x0ff00000)-pc(wm&0x00000ff0))*6
  sc+=(pc((bm|bk)&0x00666600)-pc((wm|wk)&0x00666600))*7-(pc((bm|bk)&0x18181818)-pc((wm|wk)&0x18181818))*5
  if n2+n3>2:sc+=pc(bm&0xf)*6
  if n0+n1>2:sc-=pc(wm&0xf0000000)*6
  if tot<=10:sc+=(pc(bk&0x06666000)-pc(wk&0x06666000))*10
- mat=(n0-n2)*100+(n1-n3)*kv
  if mat>50:sc+=(24-tot)*3
  elif mat<-50:sc-=(24-tot)*3
  return(-sc if t else sc)+6
-TT={};KL={}
+TT={}
 def pm(bm,bk,wm,wk,t,mv):
  fr,to,cp,cr,_=mv;mf=(1<<fr)|(1<<to)
  if t:
@@ -92,25 +90,21 @@ def ch(pos,lg,pl0):
   ms=gc(bm,bk,wm,wk,t);ic=1
   if not ms:ms=gs(bm,bk,wm,wk,t);ic=0
   if not ms:return -29000+py
-  kl=KL.get(py);ms.sort(key=lambda m:(m==tm,pc(m[2]),m[3],m==kl),reverse=True)
-  bs=-99999;bmv=ms[0];oa=al
+  ms.sort(key=lambda m:(m==tm,pc(m[2]),m[3]),reverse=True);bs=-99999;bmv=ms[0];oa=al
   for mv in ms:
    a,b,c,e=pm(bm,bk,wm,wk,t,mv);sc=-abf(a,b,c,e,t^1,d-1,-be,-al,0 if ic else nc+1,pl+1,py+1)
    if ab:return 0
    if sc>bs:bs=sc;bmv=mv
    if sc>al:
     al=sc
-    if al>=be:
-     if not ic:KL[py]=mv
-     break
+    if al>=be:break
   TT[k]=(d,0 if oa<bs<be else(1 if bs>=be else 2),bs,bmv);return bs
  ls=set(lg);bs0=lg[0]
  for d in range(1,16):
   ab=nd=0;ms=gc(bm,bk,wm,wk,t);ic=1
   if not ms:ms=gs(bm,bk,wm,wk,t);ic=0
   if not ms:break
-  en=TT.get((bm,bk,wm,wk,t));tm=en[3]if en else None
-  ms.sort(key=lambda m:(m==tm,pc(m[2]),m[3]),reverse=True)
+  en=TT.get((bm,bk,wm,wk,t));tm=en[3]if en else None;ms.sort(key=lambda m:(m==tm,pc(m[2]),m[3]),reverse=True)
   al=-99999;be=99999;cb=None
   for mv in ms:
    a,b,c,e=pm(bm,bk,wm,wk,t,mv);sc=-abf(a,b,c,e,t^1,d-1,-be,-al,0 if ic else nc0+1,pl0+1,1)
@@ -126,4 +120,3 @@ while 1:
  g=P("/game",{})
  if g["status"]=="done":break
  while g["status"]=="your_move":g=P("/move",{"game":g["game"],"move":ch(g["position"],g["legal_moves"],g["plies"])})
- print(f"game {g['game']}: {g['outcome']} ({g['opponent']})",file=sys.stderr)
