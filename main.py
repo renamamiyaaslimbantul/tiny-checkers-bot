@@ -36,8 +36,7 @@ def gs(bm,bk,wm,wk,t):
  return out
 def ev(bm,bk,wm,wk,t):
  n0,n1,n2,n3=pc(bm),pc(bk),pc(wm),pc(wk);tot=n0+n1+n2+n3;kv=145 if tot>10 else 160;mat=(n0-n2)*100+(n1-n3)*kv
- sc=mat+(pc(bm&0x00fff000)-pc(wm&0x000fff00))*6+(pc(bm&0x0ff00000)-pc(wm&0x00000ff0))*6
- sc+=(pc((bm|bk)&0x00666600)-pc((wm|wk)&0x00666600))*7-(pc((bm|bk)&0x18181818)-pc((wm|wk)&0x18181818))*5
+ sc=mat+(pc(bm&0x00fff000)-pc(wm&0x000fff00))*6+(pc(bm&0x0ff00000)-pc(wm&0x00000ff0))*6+(pc((bm|bk)&0x00666600)-pc((wm|wk)&0x00666600))*7-(pc((bm|bk)&0x18181818)-pc((wm|wk)&0x18181818))*5
  if n2+n3>2:sc+=pc(bm&0xf)*6
  if n0+n1>2:sc-=pc(wm&0xf0000000)*6
  if tot<=10:sc+=(pc(bk&0x06666000)-pc(wk&0x06666000))*10
@@ -66,39 +65,29 @@ def ch(pos,lg,pl0):
   elif c=="W":wk|=1<<i
  if len(TT)>150000:TT.clear()
  nd=0;bg=16000;ab=0
- def qs(bm,bk,wm,wk,t,al,be,nc,pl):
-  nonlocal nd;nd+=1
-  if nc>=40 or pl>=400:return 0
-  cs=gc(bm,bk,wm,wk,t)
-  if not cs:return -29000 if not gs(bm,bk,wm,wk,t)else ev(bm,bk,wm,wk,t)
-  cs.sort(key=lambda m:(pc(m[2]),m[3]),reverse=True)
-  for mv in cs:
-   a,b,c,d=pm(bm,bk,wm,wk,t,mv);sc=-qs(a,b,c,d,t^1,-be,-al,0,pl+1)
-   if sc>al:
-    al=sc
-    if al>=be:return be
-  return al
  def abf(bm,bk,wm,wk,t,d,al,be,nc,pl,py):
   nonlocal nd,ab;nd+=1
   if nd>=bg and py>0:ab=1;return 0
   if nc>=40 or pl>=400:return 0
-  if d<=0:return qs(bm,bk,wm,wk,t,al,be,nc,pl)
   k=(bm,bk,wm,wk,t);en=TT.get(k);tm=None
-  if en is not None:
+  if d>0 and en is not None:
    ed,ef,es,tm=en
    if ed>=d and(ef==0 or(ef==1 and es>=be)or(ef==2 and es<=al)):return es
   ms=gc(bm,bk,wm,wk,t);ic=1
-  if not ms:ms=gs(bm,bk,wm,wk,t);ic=0
+  if not ms:
+   if d<=0:return -29000 if not gs(bm,bk,wm,wk,t)else ev(bm,bk,wm,wk,t)
+   ms=gs(bm,bk,wm,wk,t);ic=0
   if not ms:return -29000+py
   ms.sort(key=lambda m:(m==tm,pc(m[2]),m[3]),reverse=True);bs=-99999;bmv=ms[0];oa=al
   for mv in ms:
-   a,b,c,e=pm(bm,bk,wm,wk,t,mv);sc=-abf(a,b,c,e,t^1,d-1,-be,-al,0 if ic else nc+1,pl+1,py+1)
+   a,b,c,e=pm(bm,bk,wm,wk,t,mv);sc=-abf(a,b,c,e,t^1,d-1 if d>0 else 0,-be,-al,0 if ic else nc+1,pl+1,py+1)
    if ab:return 0
    if sc>bs:bs=sc;bmv=mv
    if sc>al:
     al=sc
     if al>=be:break
-  TT[k]=(d,0 if oa<bs<be else(1 if bs>=be else 2),bs,bmv);return bs
+  if d>0:TT[k]=(d,0 if oa<bs<be else(1 if bs>=be else 2),bs,bmv)
+  return bs
  ls=set(lg);bs0=lg[0]
  for d in range(1,16):
   ab=nd=0;ms=gc(bm,bk,wm,wk,t);ic=1
